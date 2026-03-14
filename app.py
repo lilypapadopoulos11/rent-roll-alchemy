@@ -715,6 +715,42 @@ if uploaded is not None:
 
     st.markdown(f'<div class="success-box">✓ {"&nbsp; &nbsp;".join(parts)}</div>', unsafe_allow_html=True)
 
+    # ── Stat cards ──
+    non_vacant = [r for r in rows if str(r.get("tenant_name") or "").upper() != "VACANT"]
+    vacant     = [r for r in rows if str(r.get("tenant_name") or "").upper() == "VACANT"]
+    total_sf_disp   = sum(float(r.get("square_footage") or 0) for r in rows)
+    total_ann_disp  = sum(float(r.get("annual_base_rent") or 0) for r in non_vacant)
+
+    c1, c2, c3, c4 = st.columns(4)
+    with c1:
+        st.markdown(f"""
+        <div style="background:#fff;border:1px solid #E8E6E0;border-radius:8px;padding:1rem;text-align:center;">
+          <div style="font-size:1.6rem;font-weight:700;color:#1A1A1A;">{len(non_vacant)}</div>
+          <div style="font-size:0.7rem;color:#999;text-transform:uppercase;letter-spacing:0.07em;margin-top:0.2rem;">Tenants</div>
+        </div>""", unsafe_allow_html=True)
+    with c2:
+        st.markdown(f"""
+        <div style="background:#fff;border:1px solid #E8E6E0;border-radius:8px;padding:1rem;text-align:center;">
+          <div style="font-size:1.6rem;font-weight:700;color:#1A1A1A;">{len(vacant)}</div>
+          <div style="font-size:0.7rem;color:#999;text-transform:uppercase;letter-spacing:0.07em;margin-top:0.2rem;">Vacant</div>
+        </div>""", unsafe_allow_html=True)
+    with c3:
+        sf_display = f"{total_sf_disp:,.0f}" if total_sf_disp else "—"
+        st.markdown(f"""
+        <div style="background:#fff;border:1px solid #E8E6E0;border-radius:8px;padding:1rem;text-align:center;">
+          <div style="font-size:1.6rem;font-weight:700;color:#1A1A1A;">{sf_display}</div>
+          <div style="font-size:0.7rem;color:#999;text-transform:uppercase;letter-spacing:0.07em;margin-top:0.2rem;">Total SF</div>
+        </div>""", unsafe_allow_html=True)
+    with c4:
+        ann_display = f"${total_ann_disp:,.0f}" if total_ann_disp else "—"
+        st.markdown(f"""
+        <div style="background:#fff;border:1px solid #E8E6E0;border-radius:8px;padding:1rem;text-align:center;">
+          <div style="font-size:1.3rem;font-weight:700;color:#1A1A1A;">{ann_display}</div>
+          <div style="font-size:0.7rem;color:#999;text-transform:uppercase;letter-spacing:0.07em;margin-top:0.2rem;">Annual Rent</div>
+        </div>""", unsafe_allow_html=True)
+
+    st.markdown("<div style='margin-top:1.2rem;'></div>", unsafe_allow_html=True)
+
     # ── Preview ──
     st.markdown('<p class="preview-label">Preview — first 10 rows</p>', unsafe_allow_html=True)
     st.dataframe(to_preview_df(rows), use_container_width=True, hide_index=True)
